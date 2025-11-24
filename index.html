@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Mirror – Simple Personal Finance Tracker</title>
+  <meta name="description" content="Money Mirror is a simple, offline-first personal finance tracker that helps you understand where your money goes and build better financial habits.">
+  <link rel="icon" type="image/png" href="icon.png" />
+  <style>
+    :root {
+      --bg: #050816;
+      --card: #0f172a;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #ef4444;
+      --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --radius-xl: 18px;
+      --radius-full: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #0b1220 0, #020617 40%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 0, #4ade80, #16a34a 40%, #052e16 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.6);
+    }
+
+    .logo-text {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-visual {
+        order: -1;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4vw, 2.8rem);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #4ade80, #22c55e, #bef264);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      border-radius: var(--radius-full);
+      padding: 5px 10px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      border-radius: var(--radius-full);
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #020617;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 14px 35px rgba(34, 197, 94, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(34, 197, 94, 0.55);
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+    }
+
+    .btn-ghost {
+      border-radius: var(--radius-full);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(30, 64, 175, 0.22);
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.9);
+    }
+
+    .small-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hero-visual {
+      background: radial-gradient(circle at top, var(--accent-soft), #020617 52%, #000 100%);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 320px;
+      justify-self: center;
+    }
+
+    .phone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .balance-card {
+      border-radius: 16px;
+      padding: 14px;
+      background: linear-gradient(145deg, #0f172a, #020617);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .balance-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .balance-value {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .balance-tags {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .pill-inline {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      background: rgba(34, 197, 94, 0.15);
+      color: #bbf7d0;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .list-label {
+      color: var(--muted);
+    }
+
+    .amount-pos {
+      color: #4ade80;
+      font-weight: 500;
+    }
+
+    .amount-neg {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .chip {
+      font-size: 0.68rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(30, 64, 175, 0.55);
+      color: #dbeafe;
+    }
+
+    .chip.alt {
+      background: rgba(34, 197, 94, 0.28);
+      color: #bbf7d0;
+    }
+
+    .sections {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: var(--radius-xl);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.82rem;
+    }
+
+    footer {
+      border-top: 1px solid rgba(15, 23, 42, 0.9);
+      padding: 14px 16px 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    footer a {
+      color: var(--muted);
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">₹</div>
+        <div class="logo-text">Money Mirror</div>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-content">
+          <div class="hero-badges">
+            <div class="badge">
+              <span class="badge-dot"></span>
+              Personal finance, simplified
+            </div>
+            <div class="badge">No sign-up required</div>
+          </div>
+
+          <h1 class="hero-title">
+            See where your <span>money</span> actually goes.
+          </h1>
+
+          <p class="hero-subtitle">
+            Money Mirror helps you track income and expenses in seconds, get a clear view of your monthly cash flow, and build better money habits – all from your phone.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn-primary" href="#" target="_blank" rel="noopener">
+              <!-- Replace # with your real Play Store link -->
+              Get it on Google Play
+            </a>
+            <a class="btn-ghost" href="privacy-policy.html">
+              View Privacy Policy
+            </a>
+          </div>
+
+          <div class="small-note">
+            No accounts, no spam, no nonsense. Just your data on your device.
+          </div>
+        </div>
+
+        <aside class="hero-visual" aria-hidden="true">
+          <div class="phone-header">
+            <span>Money Mirror · Overview</span>
+            <span class="pill">This month</span>
+          </div>
+
+          <div class="balance-card">
+            <div class="balance-label">Net balance</div>
+            <div class="balance-value">₹ 27,450</div>
+            <div class="balance-tags">
+              <span>Income: <span class="amount-pos">₹ 52,000</span></span>
+              <span>Expenses: <span class="amount-neg">₹ 24,550</span></span>
+            </div>
+            <div class="chips">
+              <span class="chip">Bills</span>
+              <span class="chip alt">Savings</span>
+              <span class="chip">Food</span>
+              <span class="chip">Transport</span>
+            </div>
+          </div>
+
+          <div class="list">
+            <div class="list-row">
+              <span class="list-label">Groceries</span>
+              <span class="amount-neg">-₹ 1,250</span>
+            </div>
+            <div class="list-row">
+              <span class="list-label">Salary</span>
+              <span class="amount-pos">+₹ 45,000</span>
+            </div>
+            <div class="list-row">
+              <span class="list-label">Coffee & snacks</span>
+              <span class="amount-neg">-₹ 320</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="features" class="sections">
+        <article class="card">
+          <h2 class="card-title">Fast expense tracking</h2>
+          <p>Log expenses and income in seconds with simple inputs and clean categories. No bloated forms or confusing flows.</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Clear monthly overview</h2>
+          <p>See how much you earned, spent, and saved each month. Understand your spending patterns at a glance.</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Local-first & privacy-friendly</h2>
+          <p>Your financial data is stored on your device. You stay in control of your information.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>© <span id="year"></span> Money Mirror · RamaScript</span>
+    <span>
+      <a href="privacy-policy.html">Privacy Policy</a>
+    </span>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
